@@ -373,6 +373,7 @@ function syncVersion(opts) {
     'adapters/perplexity/config.toml',
     'adapters/perplexity/opencode.json',
     'adapters/perplexity/.mcp.json',
+    
     // hf-context-course landed (2026-08-05) with hardcoded pins and was not in
     // this list, so the 1.35.0 cut left it at 1.34.3 until the pins test caught
     // it. Every new adapter directory with a version pin belongs here.
@@ -405,6 +406,11 @@ function syncVersion(opts) {
     'adapters/opencode/opencode.json',
     'docs/guides/opencode-integration.md',
     'docs/mcp-hub-submission.md',
+    // GUIDE.md Phase 5 copy-paste setup pinned an old release while the
+    // package reached 1.58.6, so new users installed a 23-release-old engine.
+    // The guide is a sync target so a pin creeping back in is rewritten to
+    // thumbgate@latest; tests/sync-version.test.js fails the build if it recurs.
+    'GUIDE.md',
     // VERIFICATION_EVIDENCE.md is an append-only historical record. Rewriting
     // old package receipts would pair a new version with an old integrity hash.
     'plugins/claude-codex-bridge/README.md',
