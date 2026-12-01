@@ -28,6 +28,36 @@ test('sync-version covers package-lock.json', serial, () => {
   assert.ok(hasPackageLock, 'package-lock.json should be a sync target');
 });
 
+test('sync-version covers GUIDE.md', serial, () => {
+  const { syncVersion } = require('../scripts/sync-version');
+  const result = syncVersion({ checkOnly: true });
+  assert.ok(result.targets.includes('GUIDE.md'), 'GUIDE.md should be a sync target');
+});
+
+test('sync-version detects and repairs GUIDE.md package drift', serial, () => {
+  const { syncVersion } = require('../scripts/sync-version');
+  const guidePath = path.join(ROOT, 'GUIDE.md');
+  const original = fs.readFileSync(guidePath, 'utf8');
+  assert.match(original, /thumbgate@latest/, 'setup examples run thumbgate@latest');
+  // A release pin creeping back in counts as drift and is rewritten to latest.
+  const drifted = original.replaceAll('thumbgate@latest', 'thumbgate@0.0.1');
+
+  try {
+      fs.writeFileSync(guidePath, drifted);
+      const check = syncVersion({ checkOnly: true });
+      assert.ok(
+        check.drifted.some((entry) => entry.file === 'GUIDE.md'),
+        `expected GUIDE.md drift, found: ${JSON.stringify(check.drifted)}`
+        );
+
+      syncVersion({ checkOnly: false });
+      const repaired = fs.readFileSync(guidePath, 'utf8');
+      assert.equal(repaired, original, 'GUIDE.md should be restored to thumbgate@latest');
+    } finally {
+      fs.writeFileSync(guidePath, original);
+    }
+});
+
 test('sync-version does not rewrite historical verification receipts', serial, () => {
   const { syncVersion } = require('../scripts/sync-version');
   const evidencePath = path.join(ROOT, 'docs', 'VERIFICATION_EVIDENCE.md');
