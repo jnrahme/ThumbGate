@@ -140,7 +140,7 @@ keys. Manual shape:
   "mcpServers": {
     "thumbgate": {
       "command": "npx",
-      "args": ["--yes", "--package", "thumbgate@1.35.0", "thumbgate", "serve"]
+      "args": ["--yes", "--package", "thumbgate@latest", "thumbgate", "serve"]
     }
   },
   "hooks": {
@@ -150,7 +150,7 @@ keys. Manual shape:
         "hooks": [
           {
             "type": "command",
-            "command": "npx --yes --package thumbgate@1.35.0 thumbgate gate-check"
+            "command": "npx --yes --package thumbgate@latest thumbgate gate-check"
           }
         ]
       }
